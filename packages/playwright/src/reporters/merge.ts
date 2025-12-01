@@ -58,10 +58,11 @@ export async function createMergedReport(config: FullConfigInternal, dir: string
   const eventData = await mergeEvents(dir, shardFiles, stringPool, printStatus, rootDirOverride);
   // If explicit config is provided, use platform path separator, otherwise use the one from the report (if any).
   const pathSeparator = rootDirOverride ? path.sep : (eventData.pathSeparatorFromMetadata ?? path.sep);
+  const resolve = pathSeparator === '/' ? path.posix.resolve : path.win32.resolve;
   const receiver = new TeleReporterReceiver(multiplexer, {
     mergeProjects: false,
     mergeTestCases: false,
-    resolvePath: (rootDir, relativePath) => stringPool.internString(rootDir + pathSeparator + relativePath),
+    resolvePath: (rootDir, relativePath) => stringPool.internString(resolve(rootDir, relativePath)),
     configOverrides: config.config,
   });
   printStatus(`processing test events`);
